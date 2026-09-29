@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "trendo-landing",
+	"compatibility_date": "2026-09-29",
+
+	// A SEPARATE Worker from the admin and from the API on Cloud Run,
+	// deliberately — a bad deploy of one cannot take the others down.
+	//
+	// **No `main`, on purpose.** next.config.js sets `output: "export"`, so every
+	// page is prerendered to HTML and there is nothing for a Worker to run. This
+	// deploys as Workers Static Assets and Cloudflare serves the files directly.
+	//
+	// That is only true while the site stays static. The day a route needs a
+	// server — a contact form handler, an OG-image endpoint — it needs a Next.js
+	// adapter (vinext or @opennextjs/cloudflare) and this config changes shape.
+	"assets": {
+		"directory": "./out",
+
+		// Export writes /origin/index.html rather than /origin.html, and
+		// next.config.js sets trailingSlash so the links match. auto-trailing-slash
+		// serves both /origin and /origin/ from that file.
+		"html_handling": "auto-trailing-slash",
+
+		// Next.js exports its own styled 404 at out/404.html. Serving it beats
+		// Cloudflare's bare default, and "single-page-application" would be wrong
+		// here: these are real prerendered pages, not one client-routed shell.
+		"not_found_handling": "404-page"
+	},
+
+	"observability": { "enabled": true }
+}
